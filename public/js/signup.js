@@ -17,6 +17,6 @@ document.getElementById("signupForm").addEventListener("submit", function (e) {
   }
 
   console.log("Signup attempted:", { name, email });
-  alert("Account created successfully (frontend only). Redirecting...");
+  alert("Account created successfully. Redirecting...");
   window.location.href = "login.html";
 });

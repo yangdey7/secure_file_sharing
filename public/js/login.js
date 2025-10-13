@@ -10,6 +10,6 @@ document.getElementById("loginForm").addEventListener("submit", function (e) {
   }
 
   console.log("Login attempted with:", email, password);
-  alert("Login successful (frontend only). Redirecting...");
+  alert("Login successful. Redirecting...");
   window.location.href = "dashboard.html"; // create later
 });
