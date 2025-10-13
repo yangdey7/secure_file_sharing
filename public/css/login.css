@@ -31,7 +31,7 @@ label {
 }
 
 input {
-  width: 100%;
+  width: 93%;
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 6px;
@@ -60,4 +60,9 @@ button:hover {
 .redirect a {
   color: #0056d2;
   text-decoration: none;
+}
+
+.forgot-password {
+  padding: 15px;
+  text-align: right;
 }

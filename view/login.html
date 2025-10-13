@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login | Secure File Upload System</title>
-  <link rel="stylesheet" href="public/css/login.css" />
+  <link rel="stylesheet" href="css/login.css" />
 </head>
 <body>
   <div class="login-container">
-    <h2>Login</h2>
+    <h2>Sign in to SecureFiles</h2>
+    <p>Enter your credentials to access your secure file storage.</p>
     <form id="loginForm">
       <div class="form-group">
         <label for="email">Email:</label>
@@ -18,6 +19,11 @@
       <div class="form-group">
         <label for="password">Password:</label>
         <input type="password" id="password" required />
+      </div>
+
+      <!-- Forgot Password Link -->
+      <div class="forgot-password">
+        <a href="forgot-password.html">Forgot Password?</a>
       </div>
 
       <button type="submit">Login</button>
