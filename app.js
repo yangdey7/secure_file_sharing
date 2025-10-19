@@ -2,8 +2,9 @@
 const express = require('express');       // Express framework for server creation
 const path = require('path');             // For handling file paths
 const dotenv = require('dotenv');         // To load environment variables
+const session = require('express-session');
 const connectDB = require('./db/connect'); // Import MongoDB connection function
-
+const authRoutes = require('./routes/authRoutes')
 
 // Load Environment Variables
 // This loads variables from your .env file (like PORT and MONGO_URI)
@@ -33,15 +34,31 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Login page route
-app.get('/login', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'login.html'));
-});
+// // Login page route
+// app.get('/login', (req, res) => {
+//   res.sendFile(path.join(__dirname, 'public', 'login.html'));
+// });
 
-// Signup page route
-app.get('/signup', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'signup.html'));
-});
+// // Signup page route
+// app.get('/signup', (req, res) => {
+//   res.sendFile(path.join(__dirname, 'public', 'signup.html'));
+// });
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'supersecretkey', // define in .env
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: false, // set to true if using HTTPS
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60 * 24, // 1 day
+    },
+  })
+);
+
+// Routes
+app.use('/api/auth', authRoutes);
 
 // ============================
 // Start the Server

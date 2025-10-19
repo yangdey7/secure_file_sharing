@@ -1,5 +1,5 @@
 // controllers/authController.js
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 const User = require('../models/userModel');
 
 const saltRounds = 12;

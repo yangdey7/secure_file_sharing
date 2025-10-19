@@ -1,22 +1,34 @@
-document.getElementById("signupForm").addEventListener("submit", function (e) {
+// public/js/signup.js
+
+document.getElementById('signupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const name = document.getElementById("name").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value.trim();
-  const confirmPassword = document.getElementById("confirmPassword").value.trim();
-
-  if (!name || !email || !password || !confirmPassword) {
-    alert("Please fill in all fields.");
-    return;
-  }
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
 
   if (password !== confirmPassword) {
-    alert("Passwords do not match!");
+    alert("Passwords don't match!");
     return;
   }
 
-  console.log("Signup attempted:", { name, email });
-  alert("Account created successfully. Redirecting...");
-  window.location.href = "login.html";
+  try {
+    const response = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    });
+
+    const data = await response.json();
+    alert(data.message);
+
+    if (response.ok) {
+      window.location.href = 'login.html';
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert('Error signing up. Please try again.');
+  }
 });
