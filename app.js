@@ -15,7 +15,8 @@ const app = express();
 
 // Middleware Setup
 // Serve static files (CSS, JS, images, HTML) from the "public" folder
-// This allows direct access to files like public/login.html, public/js/signup.js, etc.
+const ensureAuthenticated = require('./middlewares/authMiddleware');
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Parse form data submitted from HTML forms
@@ -28,25 +29,16 @@ app.use(express.json());
 // Connect to MongoDB
 connectDB(process.env.MONGO_URI);
 
-
-// Homepage route (index.html)
-app.get('/', (req, res) => {
+// Protect the dashboard route
+app.get('/', ensureAuthenticated, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// // Login page route
-// app.get('/login', (req, res) => {
-//   res.sendFile(path.join(__dirname, 'public', 'login.html'));
-// });
 
-// // Signup page route
-// app.get('/signup', (req, res) => {
-//   res.sendFile(path.join(__dirname, 'public', 'signup.html'));
-// });
-
+// --- Session Setup ---
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'supersecretkey', // define in .env
+    secret: process.env.SESSION_SECRET || 'supersecretkey',
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -60,10 +52,18 @@ app.use(
 // Routes
 app.use('/api/auth', authRoutes);
 
-// ============================
+
+// Login page route
+app.get('/login', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'login.html'));
+});
+
+// Signup page route
+app.get('/signup', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'signup.html'));
+});
+
 // Start the Server
-// ============================
-// Use PORT from .env if available, otherwise use 3000
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
