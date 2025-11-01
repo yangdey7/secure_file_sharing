@@ -83,13 +83,23 @@
     </section>
 
     <!-- Manage Section -->
-    <section id="manageSection" class="section">
+  <section id="manageSection" class="section">
+    <div class="manage-header">
       <h2>Manage Files</h2>
-      <p>No files uploaded yet.</p>
-    </section>
-  </main>
+      <div class="actions">
+        <button id="createFolderBtn">📁 New Folder</button>
+        <button id="backBtn" style="display:none;">⬅ Back</button>
+      </div>
+    </div>
 
-  <!-- JS -->
+    <div id="folderPath">📂 /</div>
+
+    <div id="fileManager" class="file-manager">
+      <p>No files uploaded yet.</p>
+    </div>
+  </section>
+
   <script src="js/script.js"></script>
+  <script src="js/fileManager.js"></script>
 </body>
 </html>
