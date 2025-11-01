@@ -66,3 +66,23 @@ function updateStorage(files) {
   progressBar.style.width = `${Math.min(usedPercent, 100)}%`;
   progressText.textContent = `${usedPercent.toFixed(2)}% of 256 GB used`;
 }
+
+// User avatar dropdown and logout
+const userAvatar = document.getElementById("userAvatar");
+const logoutDropdown = document.getElementById("logoutDropdown");
+const logoutBtn = document.getElementById("logoutBtn");
+
+userAvatar.addEventListener("click", () => {
+  logoutDropdown.style.display =
+    logoutDropdown.style.display === "block" ? "none" : "block";
+});
+
+window.addEventListener("click", (e) => {
+  if (!userAvatar.contains(e.target) && !logoutDropdown.contains(e.target)) {
+    logoutDropdown.style.display = "none";
+  }
+});
+
+logoutBtn.addEventListener("click", () => {
+  window.location.href = "login.html";
+});

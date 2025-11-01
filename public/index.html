@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <!-- Header -->
   <header class="navbar">
     <div class="brand">
       <div class="logo"></div>
@@ -20,16 +21,26 @@
     <div class="status">
       <span class="status-dot"></span> Secure
       <div class="file-info">0 files • 0.0 MB</div>
-      <div class="user-avatar">TY</div>
+
+      <!-- User Menu -->
+      <div class="user-menu">
+        <div class="user-avatar" id="userAvatar">TY</div>
+        <div class="logout-dropdown" id="logoutDropdown">
+          <button id="logoutBtn">Logout</button>
+        </div>
+      </div>
     </div>
   </header>
 
+  <!-- Tabs -->
   <nav class="tabs">
     <button class="tab active" id="uploadTab">📤 Upload Files</button>
     <button class="tab" id="manageTab">📁 Manage Files</button>
   </nav>
 
+  <!-- Main Content -->
   <main>
+    <!-- Upload Section -->
     <section id="uploadSection" class="section active">
       <div class="upload-box">
         <h2>Secure File Upload</h2>
@@ -71,12 +82,14 @@
       </div>
     </section>
 
+    <!-- Manage Section -->
     <section id="manageSection" class="section">
       <h2>Manage Files</h2>
       <p>No files uploaded yet.</p>
     </section>
   </main>
 
+  <!-- JS -->
   <script src="js/script.js"></script>
 </body>
 </html>
