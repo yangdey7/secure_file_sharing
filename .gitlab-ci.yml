@@ -1,23 +1,9 @@
-stages:
-
-  - build
-
-  - test
-
-
-build-job:
-
-  stage: build
-
+pages:
+  stage: deploy
   script:
-
-    - echo "This is the build stage"
-
-
-test-job:
-
-  stage: test
-
-  script:
-
-    - echo "This is the test stage"
+    - echo "Deploying static site to GitLab Pages..."
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
