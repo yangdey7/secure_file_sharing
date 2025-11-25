@@ -7,6 +7,7 @@ dotenv.config();
 
 const app = express();
 
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -30,6 +31,11 @@ app.use('/api/auth', authRoutes);
 app.get('/', (req, res) => {
     res.send('Secure File Upload System');
 });
+
+const fileRoutes = require('./routes/fileRoutes');
+app.use('/api/files', fileRoutes);
+
+
 
 // Start server
 const PORT = process.env.PORT || 5000;
