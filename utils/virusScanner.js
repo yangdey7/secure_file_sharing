@@ -1,15 +1,19 @@
-const clamav = require('clamav.js');
 const fs = require('fs');
 const path = require('path');
+const clamd = require('clamdjs');
 
-// Scans file and returns promise
+const scanner = clamd.createScanner('127.0.0.1', 3310);
+
+// Scan file function
 const scanFile = (filePath) => {
     return new Promise((resolve, reject) => {
-        const port = 3310; // default ClamAV port
-        const host = '127.0.0.1';
-        clamav.createScanner(port, host).scanFile(filePath, (err, object, malicious) => {
+        scanner.scanFile(filePath, (err, reply) => {
             if (err) return reject(err);
-            if (malicious) return reject(new Error('File is infected!'));
+
+            if (clamd.isInfected(reply)) {
+                return reject(new Error('File is infected!'));
+            }
+
             resolve(true);
         });
     });
