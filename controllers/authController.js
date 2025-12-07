@@ -1,53 +1,85 @@
-const User = require('../models/User');
-const jwt = require('jsonwebtoken');
-const dotenv = require('dotenv');
+const User = require("../models/User");
+const generateToken = require("../utils/generateToken");
 
-dotenv.config();
-
-// Generate JWT token
-const generateToken = (userId) => {
-    return jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: '1d' });
-};
-
-// Register new user
+// -------------------- REGISTER --------------------
 exports.registerUser = async (req, res) => {
     try {
-        const { username, email, password } = req.body;
+        const { username, email, password, role } = req.body;
 
+        // Check if user exists
         const userExists = await User.findOne({ email });
-        if(userExists) {
-            return res.status(400).json({ message: 'User already exists' });
+        if (userExists) {
+            return res.status(400).json({ message: "User already exists" });
         }
 
-        const user = await User.create({ username, email, password });
-        res.status(201).json({
-            id: user._id,
-            username: user.username,
-            email: user.email,
-            token: generateToken(user._id)
+        // Create new user
+        const user = await User.create({
+            username,
+            email,
+            password,
+            role: role || "user" // default role is user
         });
-    } catch(err) {
-        res.status(500).json({ message: err.message });
+
+        // Generate token
+        const token = generateToken(user._id, user.role);
+
+        res.status(201).json({
+            message: "User registered successfully",
+            user: {
+                _id: user._id,
+                username: user.username,
+                email: user.email,
+                role: user.role
+            },
+            token
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
     }
 };
 
-// Login user
+// -------------------- LOGIN --------------------
 exports.loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        // Check for user
         const user = await User.findOne({ email });
-        if(user && await user.matchPassword(password)) {
-            res.json({
-                id: user._id,
+        if (!user) {
+            return res.status(400).json({ message: "Invalid email or password" });
+        }
+
+        // Check password
+        const isMatch = await user.matchPassword(password);
+        if (!isMatch) {
+            return res.status(400).json({ message: "Invalid email or password" });
+        }
+
+        const token = generateToken(user._id, user.role);
+
+        res.status(200).json({
+            message: "Login successful",
+            user: {
+                _id: user._id,
                 username: user.username,
                 email: user.email,
-                token: generateToken(user._id)
-            });
-        } else {
-            res.status(401).json({ message: 'Invalid email or password' });
-        }
-    } catch(err) {
-        res.status(500).json({ message: err.message });
+                role: user.role
+            },
+            token
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
+// -------------------- LOGOUT --------------------
+exports.logoutUser = async (req, res) => {
+    try {
+        // If using JWT, logout is done client-side by deleting token
+        res.status(200).json({ message: "Logout successful" });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
     }
 };
