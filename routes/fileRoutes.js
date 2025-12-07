@@ -1,16 +1,33 @@
 const express = require('express');
 const router = express.Router();
-const protect = require('../middleware/authMiddleware');
-const upload = require('../middleware/fileValidator');
-const { uploadFile } = require('../controllers/fileController');
 
-// router.post('/upload', protect, upload.single('file'), uploadFile);
+// Updated middleware import — no more "clam"
+const { upload, scanFile } = require('../middleware/uploadMiddleware');
 
-router.post('/upload', protect, (req, res, next) => {
-    console.log('req.body:', req.body);
-    console.log('req.file:', req.file);
-    next();
-}, upload.single('file'), uploadFile);
+const {
+    uploadFile,
+    getUserFiles,
+    getAllFiles,
+    deleteFile,
+    downloadFile
+} = require('../controllers/fileController');
 
+const { protect, adminOnly } = require('../middleware/authMiddleware');
+
+// USER ROUTES
+router.post(
+    '/upload',
+    protect,
+    upload.single('file'),   // 1. Upload file
+    scanFile,                // 2. Scan uploaded file for viruses
+    uploadFile               // 3. Save file record in DB
+);
+
+router.get('/myfiles', protect, getUserFiles);
+router.get('/download/:id', protect, downloadFile);
+router.delete('/:id', protect, deleteFile); // only owner or admin
+
+// ADMIN ROUTES
+router.get('/', protect, adminOnly, getAllFiles);
 
 module.exports = router;

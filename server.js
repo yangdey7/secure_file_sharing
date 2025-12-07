@@ -24,17 +24,18 @@ mongoose.connect(process.env.MONGO_URI, {
 .catch(err => console.error(err));
 
 // Routes
-const authRoutes = require('./routes/authRoutes');
-app.use('/api/auth', authRoutes);
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const fileRoutes = require('./routes/fileRoutes');
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use('/api/files', fileRoutes);
+
 
 app.get('/', (req, res) => {
     res.send('Secure File Upload System');
 });
-
-const fileRoutes = require('./routes/fileRoutes');
-app.use('/api/files', fileRoutes);
-
-
 
 // Start server
 const PORT = process.env.PORT;
