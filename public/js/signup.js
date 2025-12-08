@@ -1,34 +1,44 @@
-// public/js/signup.js
+document.getElementById("signupForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-document.getElementById('signupForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
+    const username = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const confirmPassword = document.getElementById("confirmPassword").value.trim();
 
-  const name = document.getElementById('name').value;
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-  const confirmPassword = document.getElementById('confirmPassword').value;
-
-  if (password !== confirmPassword) {
-    alert("Passwords don't match!");
-    return;
-  }
-
-  try {
-    const response = await fetch('/api/auth/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password }),
-    });
-
-    const data = await response.json();
-    alert(data.message);
-
-    if (response.ok) {
-      window.location.href = 'login.html';
+    if (password !== confirmPassword) {
+        document.getElementById("message").style.color = "red";
+        document.getElementById("message").textContent = "Passwords do not match";
+        return;
     }
 
-  } catch (err) {
-    console.error(err);
-    alert('Error signing up. Please try again.');
-  }
+    const data = { username, email, password };
+
+    try {
+        const res = await fetch("http://localhost:3000/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+            credentials: "include"
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            document.getElementById("message").style.color = "red";
+            document.getElementById("message").textContent = result.error || "Signup failed";
+            return;
+        }
+
+        document.getElementById("message").style.color = "green";
+        document.getElementById("message").textContent = "Account created! Redirecting...";
+
+        setTimeout(() => {
+            window.location.href = "login.html";
+        }, 1000);
+
+    } catch (err) {
+        document.getElementById("message").style.color = "red";
+        document.getElementById("message").textContent = "Server error";
+    }
 });

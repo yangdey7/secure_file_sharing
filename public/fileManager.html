@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure Files | File Manager</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="navbar" role="banner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Secure Files</h1>
+          <p>Enterprise secure file management system</p>
+        </div>
+      </div>
+
+      <div class="status">
+        <span class="status-dot" aria-label="System Secure"></span> Secure
+        <div class="file-info" id="managerFileInfo">0 files • 0.0 MB</div>
+
+        <div class="user-menu">
+          <div class="user-avatar" id="userAvatar">TY</div>
+          <div class="logout-dropdown" id="logoutDropdown" role="menu">
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <a href="home.html" class="tab" role="tab">📤 Overview</a>
+      <a href="fileManager.html" class="tab active" role="tab"
+        >📁 Manage Files</a
+      >
+    </nav>
+
+    <main>
+      <section class="file-manager-section">
+        <!-- Upload Box -->
+        <div class="upload-box">
+          <h2>Upload Files</h2>
+          <div id="dropZone" class="drop-zone" tabindex="0">
+            <p>⬆️ Drop your files here or click to upload</p>
+            <small
+              >Supported formats: Images, PDFs, Excel, PPT (max 5MB each)</small
+            >
+            <input
+              type="file"
+              id="fileInput"
+              multiple
+              aria-label="File Upload"
+            />
+          </div>
+        </div>
+
+        <!-- Storage Overview -->
+        <div class="storage-overview">
+          <p>Files Uploaded: <span id="fileCount">0</span></p>
+          <p>Total Size: <span id="totalSize">0.0 MB</span></p>
+
+          <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+          </div>
+
+          <small id="progressText">0.0% of 256 GB used</small>
+        </div>
+
+        <!-- File Management -->
+        <div class="manage-header">
+          <h2>Manage Files</h2>
+          <div class="actions">
+            <button id="createFolderBtn">📁 New Folder</button>
+          </div>
+        </div>
+
+        <div id="folderPath">📂 /</div>
+
+        <div id="fileManager" class="file-manager" role="list">
+          <p>No files uploaded yet.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/fileManager.js"></script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

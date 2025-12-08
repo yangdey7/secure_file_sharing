@@ -46,13 +46,28 @@ const storage = multer.diskStorage({
 // 3. File Type Validation (Strict)
 // ====================================
 const fileFilter = (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|pdf|txt/;
+    // Allowed extensions: images, PDFs, TXT, and MS Office files
+    const allowed = /jpeg|jpg|png|pdf|txt|docx|pptx|xlsx/;
     const extname = allowed.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowed.test(file.mimetype);
+
+    // Map MIME types for additional file types
+    const allowedMimes = [
+        "image/jpeg",
+        "image/jpg",
+        "image/png",
+        "application/pdf",
+        "text/plain",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // docx
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation", // pptx
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" // xlsx
+    ];
+
+    const mimetype = allowedMimes.includes(file.mimetype);
 
     if (mimetype && extname) return cb(null, true);
-    cb(new Error("Only JPEG, PNG, PDF, and TXT files are allowed"));
+    cb(new Error("Only JPEG, PNG, PDF, TXT, DOCX, PPTX, and XLSX files are allowed"));
 };
+
 
 // =============================
 // 4. Multer Upload Configuration

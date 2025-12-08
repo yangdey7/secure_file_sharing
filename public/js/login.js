@@ -1,35 +1,39 @@
-// public/js/login.js
+const loginForm = document.getElementById("loginForm");
 
-document.getElementById("loginForm").addEventListener("submit", async function (e) {
-  e.preventDefault();
+loginForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value.trim();
+    const data = {
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value.trim(),
+    };
 
-  if (!email || !password) {
-    alert("Please fill in all fields.");
-    return;
-  }
+    try {
+        const res = await fetch("http://localhost:3000/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+            credentials: "include" // ✅ Include HttpOnly cookie
+        });
 
-  try {
-    // Send POST request to backend
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
+        const result = await res.json();
 
-    const data = await response.json();
+        if (!res.ok) {
+            document.getElementById("message").textContent = result.message || "Login failed";
+            document.getElementById("message").style.color = "red";
+            return;
+        }
 
-    if (response.ok) {
-      alert(data.message || "Login successful!");
-      // Redirect to dashboard after login
-      window.location.href = "index.html"; // create this later
-    } else {
-      alert(data.message || "Invalid credentials. Please try again.");
+        document.getElementById("message").style.color = "green";
+        document.getElementById("message").textContent = "Login successful! Redirecting...";
+
+        setTimeout(() => {
+            window.location.href = "home.html";
+        }, 800);
+
+    } catch (err) {
+        console.error(err);
+        document.getElementById("message").textContent = "Server error";
+        document.getElementById("message").style.color = "red";
     }
-  } catch (err) {
-    console.error("Login error:", err);
-    alert("Error logging in. Please try again later.");
-  }
 });

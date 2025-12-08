@@ -13,8 +13,10 @@ exports.uploadFile = async (req, res) => {
             mimeType: req.file.mimetype,
             size: req.file.size,
             path: req.file.path,
-            user: req.user._id
+            user: req.user._id,
+            folder: req.body.folder || null // <-- added
         });
+
 
         res.status(201).json({ message: 'File uploaded successfully', file });
     } catch (error) {

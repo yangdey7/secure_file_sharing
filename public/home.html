@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure Files | Enterprise File Management</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="navbar" role="banner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Secure Files</h1>
+          <p>Enterprise secure file management system</p>
+        </div>
+      </div>
+
+      <div class="status">
+        <span class="status-dot" aria-label="System Secure"></span> Secure
+        <div class="file-info" id="globalFileInfo">0 files • 0.0 MB</div>
+
+        <div class="user-menu">
+          <div class="user-avatar" id="userAvatar">TY</div>
+          <div class="logout-dropdown" id="logoutDropdown" role="menu">
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <a href="home.html" class="tab active" role="tab">📤 Overview</a>
+      <a href="fileManager.html" class="tab" role="tab">📁 Manage Files</a>
+    </nav>
+
+    <main>
+      <!-- Upload Section -->
+      <section id="uploadSection" class="section active">
+        <div class="grid">
+          <div class="card">
+            <h3>Enterprise Security</h3>
+            <p>Your files are protected with military-grade encryption.</p>
+          </div>
+
+          <div class="card">
+            <h3>Storage Overview</h3>
+            <p>Files Uploaded: <span id="fileCount">0</span></p>
+            <p>Total Size: <span id="totalSize">0.0 MB</span></p>
+            <p>Available Storage: <span id="availableStorage">256 GB</span></p>
+
+            <div class="progress-bar" aria-label="Storage usage">
+              <div class="progress" id="progress"></div>
+            </div>
+
+            <small id="progressText">0.0% of 256 GB used</small>
+          </div>
+        </div>
+
+        <!-- Security Features -->
+        <div class="features">
+          <h3>Security Features</h3>
+          <div class="features-grid">
+            <div>
+              <strong>End-to-End Encryption</strong>
+              <br />Files are encrypted before upload and during storage.
+            </div>
+            <div>
+              <strong>Secure Access Control</strong>
+              <br />Role-based permissions and access management.
+            </div>
+            <div>
+              <strong>Secure Infrastructure</strong>
+              <br />Enterprise-grade servers with 99.9% uptime.
+            </div>
+            <div>
+              <strong>Audit Logs</strong>
+              <br />Complete activity tracking and compliance reporting.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
