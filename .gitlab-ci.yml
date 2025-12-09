@@ -13,6 +13,11 @@ build:
   stage: build
   script:
     - npm ci
+  cache:
+    key: ${CI_PROJECT_NAME}
+    paths:
+      - node_modules/
+    policy: push
   artifacts:
     paths:
       - node_modules/
@@ -22,6 +27,11 @@ unit_test:
   stage: test
   dependencies:
     - build
+  cache:
+    key: ${CI_PROJECT_NAME}
+    paths:
+      - node_modules/
+    policy: pull
   script:
     - npm run test:unit
 
@@ -29,6 +39,11 @@ integration_test:
   stage: test
   dependencies:
     - build
+  cache:
+    key: ${CI_PROJECT_NAME}
+    paths:
+      - node_modules/
+    policy: pull
   script:
     - npm run test:integration -- --runInBand
   only:
