@@ -18,5 +18,6 @@ module.exports = {
   ],
   setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
   testTimeout: 30000, // 30 seconds for integration tests
+  coverageReporters: ['text', 'lcov', 'cobertura', 'html']
 };
 
