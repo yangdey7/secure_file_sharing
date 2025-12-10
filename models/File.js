@@ -7,6 +7,7 @@ const fileSchema = new mongoose.Schema({
     size: { type: Number, required: true },
     path: { type: String, required: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    folder: { type: mongoose.Schema.Types.ObjectId, ref: 'Folder', default: null } // null = root
 }, { timestamps: true });
 
 module.exports = mongoose.model('File', fileSchema);
