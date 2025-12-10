@@ -3,10 +3,71 @@
  */
 
 /* -------------------------
+   MOCK MONGOOSE (must be first)
+-------------------------- */
+jest.mock('mongoose', () => {
+  const mockSchemaInstance = {
+    methods: {},
+    statics: {},
+    virtual: jest.fn().mockReturnThis(),
+    pre: jest.fn().mockReturnThis(),
+    post: jest.fn().mockReturnThis(),
+    index: jest.fn().mockReturnThis(),
+    add: jest.fn().mockReturnThis()
+  };
+  
+  const MockSchema = jest.fn().mockImplementation(() => mockSchemaInstance);
+  MockSchema.Types = {
+    ObjectId: jest.fn(),
+    Mixed: jest.fn()
+  };
+  
+  const mockModel = jest.fn();
+  
+  return {
+    Schema: MockSchema,
+    model: jest.fn().mockReturnValue(mockModel),
+    Types: {
+      ObjectId: jest.fn(),
+      Mixed: jest.fn()
+    },
+    connect: jest.fn(),
+    connection: {
+      on: jest.fn(),
+      once: jest.fn(),
+      readyState: 1
+    }
+  };
+});
+
+/* -------------------------
    MOCK MODELS (must be before imports)
 -------------------------- */
-jest.mock('../../models/Folder');
-jest.mock('../../models/File');
+jest.mock('../../models/Folder', () => {
+  return {
+    create: jest.fn(),
+    find: jest.fn(),
+    findById: jest.fn(),
+    findByIdAndDelete: jest.fn(),
+    findOne: jest.fn(),
+    findOneAndUpdate: jest.fn(),
+    deleteOne: jest.fn(),
+    deleteMany: jest.fn()
+  };
+});
+
+jest.mock('../../models/File', () => {
+  return {
+    create: jest.fn(),
+    find: jest.fn(),
+    findById: jest.fn(),
+    findByIdAndDelete: jest.fn(),
+    findOne: jest.fn(),
+    findOneAndUpdate: jest.fn(),
+    deleteOne: jest.fn(),
+    deleteMany: jest.fn()
+  };
+});
 
 /* -------------------------
    MOCK FS + PATH
