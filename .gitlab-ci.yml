@@ -9,10 +9,6 @@ default:
     paths:
       - node_modules/
 
-variables:
-  NODE_ENV: test
-  CI: "true"   # flag for skipping ClamAV in CI
-
 build:
   stage: build
   script:
@@ -33,18 +29,8 @@ integration_test:
   stage: test
   dependencies:
     - build
-  before_script:
-    # Ensure uploads folder exists in CI container
-    - mkdir -p ./uploads
   script:
-    # Run integration tests in single thread
     - npm run test:integration -- --runInBand
   only:
     - main
     - tests
-  artifacts:
-    when: always
-    paths:
-      - tests/integration/test-results.xml
-    reports:
-      junit: tests/integration/test-results.xml
