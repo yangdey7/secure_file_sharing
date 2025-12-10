@@ -192,6 +192,8 @@ dropZone.addEventListener("drop", (e) => {
 fileInput.addEventListener("change", (e) => uploadFiles(e.target.files));
 
 async function uploadFiles(selectedFiles) {
+  if (!selectedFiles || selectedFiles.length === 0) return;
+
   for (let file of selectedFiles) {
     if (file.size > 5 * 1024 * 1024) {
       alert(file.name + " exceeds 5MB limit!");
@@ -214,6 +216,8 @@ async function uploadFiles(selectedFiles) {
     }
   }
 
+  // allow selecting the same file again without needing a double-click
+  fileInput.value = "";
   loadFolder(currentFolder);
 }
 
