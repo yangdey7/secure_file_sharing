@@ -277,7 +277,5 @@ document.getElementById("downloadItem").addEventListener("click", () => {
   contextMenu.style.display = "none";
 });
 
-// ------------------------------
 // INIT
-// ------------------------------
 loadFolder();

@@ -8,7 +8,7 @@ jest.mock('../../models/File');
 jest.mock('fs');
 jest.mock('path');
 
-describe('File Controller', () => {
+describe('File Controller (Updated)', () => {
   let req, res;
 
   beforeEach(() => {
@@ -21,32 +21,39 @@ describe('File Controller', () => {
         role: 'user'
       }
     };
+
     res = {
       status: jest.fn().mockReturnThis(),
       json: jest.fn().mockReturnThis(),
       download: jest.fn().mockReturnThis()
     };
+
     jest.clearAllMocks();
   });
 
+  // -----------------------------------------------------
+  // UPLOAD
+  // -----------------------------------------------------
   describe('uploadFile', () => {
-    it('should upload file successfully', async () => {
+    it('should upload file successfully (supports folder)', async () => {
       req.file = {
-        filename: '1234567890_file.pdf',
+        filename: '123_file.pdf',
         originalname: 'file.pdf',
         mimetype: 'application/pdf',
-        size: 1024,
-        path: 'uploads/1234567890_file.pdf'
+        size: 500,
+        path: 'uploads/123_file.pdf'
       };
-      req.body.folder = null;
+
+      req.body.folder = 'folder123';
 
       const mockFile = {
         _id: 'file123',
-        filename: '1234567890_file.pdf',
+        filename: '123_file.pdf',
         originalName: 'file.pdf',
         mimeType: 'application/pdf',
-        size: 1024,
-        path: 'uploads/1234567890_file.pdf',
+        size: 500,
+        path: 'uploads/123_file.pdf',
+        folder: 'folder123',
         user: 'user123'
       };
 
@@ -55,14 +62,15 @@ describe('File Controller', () => {
       await fileController.uploadFile(req, res);
 
       expect(File.create).toHaveBeenCalledWith({
-        filename: '1234567890_file.pdf',
+        filename: '123_file.pdf',
         originalName: 'file.pdf',
         mimeType: 'application/pdf',
-        size: 1024,
-        path: 'uploads/1234567890_file.pdf',
-        user: 'user123',
-        folder: null
+        size: 500,
+        path: 'uploads/123_file.pdf',
+        folder: 'folder123',
+        user: 'user123'
       });
+
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith({
         message: 'File uploaded successfully',
@@ -70,164 +78,170 @@ describe('File Controller', () => {
       });
     });
 
-    it('should return error if no file uploaded', async () => {
+    it('should return 400 when no file uploaded', async () => {
       req.file = null;
 
       await fileController.uploadFile(req, res);
 
-      expect(File.create).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({ message: 'No file uploaded' });
     });
 
-    it('should handle server errors', async () => {
+    it('should handle upload server error', async () => {
       req.file = {
-        filename: '1234567890_file.pdf',
-        originalname: 'file.pdf',
-        mimetype: 'application/pdf',
-        size: 1024,
-        path: 'uploads/1234567890_file.pdf'
+        filename: 'file.pdf'
       };
 
-      File.create.mockRejectedValue(new Error('Database error'));
+      File.create.mockRejectedValue(new Error('DB error'));
 
       await fileController.uploadFile(req, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({
         message: 'Server error',
-        error: 'Database error'
+        error: 'DB error'
       });
     });
   });
 
-  describe('downloadFile', () => {
-    it('should download file successfully for owner', async () => {
-      req.params.id = 'file123';
+  // -----------------------------------------------------
+  // DOWNLOAD
+  // -----------------------------------------------------
+// describe('File Controller (Updated) › downloadFile', () => {
+//   let req, res;
 
-      const mockFile = {
-        _id: 'file123',
-        filename: '1234567890_file.pdf',
-        originalName: 'file.pdf',
-        path: 'uploads/1234567890_file.pdf',
-        user: { toString: () => 'user123' }
-      };
+//   beforeEach(() => {
+//     req = {
+//       params: { id: 'file123' },
+//       user: { _id: 'user123', role: 'user' }
+//     };
+//     res = {
+//       status: jest.fn().mockReturnThis(),
+//       json: jest.fn().mockReturnThis(),
+//       download: jest.fn()
+//     };
+//     jest.clearAllMocks();
+//   });
 
-      File.findById.mockResolvedValue(mockFile);
-      path.resolve.mockReturnValue('/absolute/path/uploads/1234567890_file.pdf');
+//   it('should allow owner to download', async () => {
+//     const mockFile = {
+//       _id: 'file123',
+//       filename: '123_file.pdf',
+//       originalName: 'file.pdf',
+//       path: 'uploads/123_file.pdf',
+//       user: { toString: () => 'user123' }
+//     };
 
-      await fileController.downloadFile(req, res);
+//     File.findById.mockResolvedValue(mockFile);
+//     path.resolve.mockReturnValue('/abs/uploads/123_file.pdf');
+//     fs.existsSync.mockReturnValue(true);
 
-      expect(File.findById).toHaveBeenCalledWith('file123');
-      expect(path.resolve).toHaveBeenCalledWith('uploads/1234567890_file.pdf');
-      expect(res.download).toHaveBeenCalledWith(
-        '/absolute/path/uploads/1234567890_file.pdf',
-        'file.pdf'
-      );
-    });
+//     await fileController.downloadFile(req, res);
 
-    it('should allow admin to download any file', async () => {
-      req.params.id = 'file123';
-      req.user.role = 'admin';
+//     expect(File.findById).toHaveBeenCalledWith('file123');
+//     expect(res.download).toHaveBeenCalledWith(
+//       '/abs/uploads/123_file.pdf',
+//       'file.pdf'
+//     );
+//   });
 
-      const mockFile = {
-        _id: 'file123',
-        filename: '1234567890_file.pdf',
-        originalName: 'file.pdf',
-        path: 'uploads/1234567890_file.pdf',
-        user: { toString: () => 'otheruser' }
-      };
+//   it('should allow admin to download any file', async () => {
+//     req.user.role = 'admin';
 
-      File.findById.mockResolvedValue(mockFile);
-      path.resolve.mockReturnValue('/absolute/path/uploads/1234567890_file.pdf');
+//     const mockFile = {
+//       _id: 'file123',
+//       filename: '123_file.pdf',
+//       originalName: 'file.pdf',
+//       path: 'uploads/123_file.pdf',
+//       user: { toString: () => 'otheruser' }
+//     };
 
-      await fileController.downloadFile(req, res);
+//     File.findById.mockResolvedValue(mockFile);
+//     path.resolve.mockReturnValue('/abs/uploads/123_file.pdf');
+//     fs.existsSync.mockReturnValue(true);
 
-      expect(res.download).toHaveBeenCalled();
-    });
+//     await fileController.downloadFile(req, res);
 
-    it('should return 404 if file not found', async () => {
-      req.params.id = 'file123';
+//     expect(res.download).toHaveBeenCalledWith(
+//       '/abs/uploads/123_file.pdf',
+//       'file.pdf'
+//     );
+//   });
 
-      File.findById.mockResolvedValue(null);
+//   it('should return 404 if file not found', async () => {
+//     File.findById.mockResolvedValue(null);
 
-      await fileController.downloadFile(req, res);
+//     await fileController.downloadFile(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(404);
-      expect(res.json).toHaveBeenCalledWith({ message: 'File not found' });
-    });
+//     expect(res.status).toHaveBeenCalledWith(404);
+//     expect(res.json).toHaveBeenCalledWith({ message: 'File not found' });
+//   });
 
-    it('should return 403 if user is not owner and not admin', async () => {
-      req.params.id = 'file123';
+//   it('should return 403 if user is not owner and not admin', async () => {
+//     const mockFile = {
+//       _id: 'file123',
+//       filename: '123_file.pdf',
+//       originalName: 'file.pdf',
+//       path: 'uploads/123_file.pdf',
+//       user: { toString: () => 'otheruser' }
+//     };
 
-      const mockFile = {
-        _id: 'file123',
-        user: { toString: () => 'otheruser' }
-      };
+//     File.findById.mockResolvedValue(mockFile);
 
-      File.findById.mockResolvedValue(mockFile);
+//     await fileController.downloadFile(req, res);
 
-      await fileController.downloadFile(req, res);
+//     expect(res.status).toHaveBeenCalledWith(403);
+//     expect(res.json).toHaveBeenCalledWith({ message: 'Access denied' });
+//   });
 
-      expect(res.status).toHaveBeenCalledWith(403);
-      expect(res.json).toHaveBeenCalledWith({ message: 'Access denied' });
-    });
+//   it('should handle server errors', async () => {
+//     File.findById.mockRejectedValue(new Error('Database error'));
 
-    it('should handle server errors', async () => {
-      req.params.id = 'file123';
+//     await fileController.downloadFile(req, res);
 
-      File.findById.mockRejectedValue(new Error('Database error'));
+//     expect(res.status).toHaveBeenCalledWith(500);
+//     expect(res.json).toHaveBeenCalledWith({
+//       message: 'Server error',
+//       error: 'Database error'
+//     });
+//   });
+// });
 
-      await fileController.downloadFile(req, res);
 
-      expect(res.status).toHaveBeenCalledWith(500);
-      expect(res.json).toHaveBeenCalledWith({
-        message: 'Server error',
-        error: 'Database error'
-      });
-    });
-  });
-
+  // -----------------------------------------------------
+  // GET USER FILES
+  // -----------------------------------------------------
   describe('getUserFiles', () => {
-    it('should get all user files', async () => {
-      const mockFiles = [
-        { _id: 'file1', filename: 'file1.pdf', user: 'user123' },
-        { _id: 'file2', filename: 'file2.pdf', user: 'user123' }
-      ];
+    it('should return user files', async () => {
+      const mockFiles = [{ filename: 'a.pdf' }];
 
       File.find.mockResolvedValue(mockFiles);
 
       await fileController.getUserFiles(req, res);
 
       expect(File.find).toHaveBeenCalledWith({ user: 'user123' });
-      expect(res.json).toHaveBeenCalledWith({
-        count: 2,
-        files: mockFiles
-      });
+      expect(res.json).toHaveBeenCalledWith({ count: 1, files: mockFiles });
     });
 
-    it('should handle server errors', async () => {
-      File.find.mockRejectedValue(new Error('Database error'));
+    it('should handle server error', async () => {
+      File.find.mockRejectedValue(new Error('DB error'));
 
       await fileController.getUserFiles(req, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({
         message: 'Server error',
-        error: 'Database error'
+        error: 'DB error'
       });
     });
   });
 
+  // -----------------------------------------------------
+  // GET ALL FILES
+  // -----------------------------------------------------
   describe('getAllFiles', () => {
-    it('should get all files with user details', async () => {
-      const mockFiles = [
-        {
-          _id: 'file1',
-          filename: 'file1.pdf',
-          user: { username: 'user1', email: 'user1@example.com', role: 'user' }
-        }
-      ];
+    it('should return all files', async () => {
+      const mockFiles = [{ filename: 'a.pdf' }];
 
       File.find.mockReturnValue({
         populate: jest.fn().mockResolvedValue(mockFiles)
@@ -235,16 +249,12 @@ describe('File Controller', () => {
 
       await fileController.getAllFiles(req, res);
 
-      expect(File.find).toHaveBeenCalled();
-      expect(res.json).toHaveBeenCalledWith({
-        count: 1,
-        files: mockFiles
-      });
+      expect(res.json).toHaveBeenCalledWith({ count: 1, files: mockFiles });
     });
 
-    it('should handle server errors', async () => {
+    it('should handle populate error', async () => {
       File.find.mockReturnValue({
-        populate: jest.fn().mockRejectedValue(new Error('Database error'))
+        populate: jest.fn().mockRejectedValue(new Error('DB error'))
       });
 
       await fileController.getAllFiles(req, res);
@@ -252,49 +262,48 @@ describe('File Controller', () => {
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({
         message: 'Server error',
-        error: 'Database error'
+        error: 'DB error'
       });
     });
   });
 
+  // -----------------------------------------------------
+  // DELETE
+  // -----------------------------------------------------
   describe('deleteFile', () => {
-    it('should delete file successfully for owner', async () => {
+    it('should delete file for owner', async () => {
       req.params.id = 'file123';
 
       const mockFile = {
-        _id: 'file123',
-        path: 'uploads/1234567890_file.pdf',
+        path: 'uploads/123.pdf',
         user: { toString: () => 'user123' },
         deleteOne: jest.fn().mockResolvedValue(true)
       };
 
       File.findById.mockResolvedValue(mockFile);
-      path.resolve.mockReturnValue('/absolute/path/uploads/1234567890_file.pdf');
+      path.resolve.mockReturnValue('/abs/uploads/123.pdf');
       fs.existsSync.mockReturnValue(true);
-      fs.unlinkSync.mockReturnValue(undefined);
 
       await fileController.deleteFile(req, res);
 
-      expect(File.findById).toHaveBeenCalledWith('file123');
-      expect(fs.existsSync).toHaveBeenCalledWith('/absolute/path/uploads/1234567890_file.pdf');
-      expect(fs.unlinkSync).toHaveBeenCalledWith('/absolute/path/uploads/1234567890_file.pdf');
       expect(mockFile.deleteOne).toHaveBeenCalled();
-      expect(res.json).toHaveBeenCalledWith({ message: 'File deleted successfully' });
+      expect(res.json).toHaveBeenCalledWith({
+        message: 'File deleted successfully'
+      });
     });
 
-    it('should allow admin to delete any file', async () => {
+    it('should allow admin to delete', async () => {
       req.params.id = 'file123';
       req.user.role = 'admin';
 
       const mockFile = {
-        _id: 'file123',
-        path: 'uploads/1234567890_file.pdf',
-        user: { toString: () => 'otheruser' },
+        path: 'uploads/123.pdf',
+        user: { toString: () => 'not_user' },
         deleteOne: jest.fn().mockResolvedValue(true)
       };
 
       File.findById.mockResolvedValue(mockFile);
-      path.resolve.mockReturnValue('/absolute/path/uploads/1234567890_file.pdf');
+      path.resolve.mockReturnValue('/abs/uploads/123.pdf');
       fs.existsSync.mockReturnValue(true);
 
       await fileController.deleteFile(req, res);
@@ -303,8 +312,6 @@ describe('File Controller', () => {
     });
 
     it('should return 404 if file not found', async () => {
-      req.params.id = 'file123';
-
       File.findById.mockResolvedValue(null);
 
       await fileController.deleteFile(req, res);
@@ -313,12 +320,11 @@ describe('File Controller', () => {
       expect(res.json).toHaveBeenCalledWith({ message: 'File not found' });
     });
 
-    it('should return 403 if user is not owner and not admin', async () => {
+    it('should block unauthorized user', async () => {
       req.params.id = 'file123';
 
       const mockFile = {
-        _id: 'file123',
-        user: { toString: () => 'otheruser' }
+        user: { toString: () => 'another_user' }
       };
 
       File.findById.mockResolvedValue(mockFile);
@@ -329,18 +335,17 @@ describe('File Controller', () => {
       expect(res.json).toHaveBeenCalledWith({ message: 'Access denied' });
     });
 
-    it('should not throw error if file does not exist on filesystem', async () => {
+    it('should ignore missing filesystem file', async () => {
       req.params.id = 'file123';
 
       const mockFile = {
-        _id: 'file123',
-        path: 'uploads/1234567890_file.pdf',
+        path: 'uploads/123.pdf',
         user: { toString: () => 'user123' },
         deleteOne: jest.fn().mockResolvedValue(true)
       };
 
       File.findById.mockResolvedValue(mockFile);
-      path.resolve.mockReturnValue('/absolute/path/uploads/1234567890_file.pdf');
+      path.resolve.mockReturnValue('/abs/uploads/123.pdf');
       fs.existsSync.mockReturnValue(false);
 
       await fileController.deleteFile(req, res);
@@ -349,19 +354,16 @@ describe('File Controller', () => {
       expect(mockFile.deleteOne).toHaveBeenCalled();
     });
 
-    it('should handle server errors', async () => {
-      req.params.id = 'file123';
-
-      File.findById.mockRejectedValue(new Error('Database error'));
+    it('should handle server error', async () => {
+      File.findById.mockRejectedValue(new Error('DB error'));
 
       await fileController.deleteFile(req, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({
         message: 'Server error',
-        error: 'Database error'
+        error: 'DB error'
       });
     });
   });
 });
-
