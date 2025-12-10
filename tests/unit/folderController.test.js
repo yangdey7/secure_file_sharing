@@ -2,53 +2,26 @@
  * UNIT TEST — UPDATED FOR NEW CONTROLLER
  */
 
-jest.mock('mongoose', () => {
-  const mockSchema = jest.fn();
-  mockSchema.Types = {
-    ObjectId: jest.fn()
-  };
-
-  return {
-    Schema: mockSchema,
-    model: jest.fn(),
-    connect: jest.fn(),
-    connection: {
-      on: jest.fn(),
-      once: jest.fn()
-    }
-  };
-});
-
 /* -------------------------
-   MOCK MODELS
+   MOCK MODELS (must be before imports)
 -------------------------- */
-
-jest.mock('../../models/Folder', () => ({
-  create: jest.fn(),
-  find: jest.fn(),
-  findById: jest.fn(),
-  findByIdAndDelete: jest.fn()
-}), { virtual: true });
-
-jest.mock('../../models/File', () => ({
-  find: jest.fn()
-}), { virtual: true });
+jest.mock('../../models/Folder');
+jest.mock('../../models/File');
 
 /* -------------------------
    MOCK FS + PATH
 -------------------------- */
-const fs = require('fs');
-const path = require('path');
-
 jest.mock('fs');
 jest.mock('path');
 
 /* -------------------------
-   IMPORT CONTROLLER
+   IMPORT CONTROLLER AND MODELS
 -------------------------- */
 const Folder = require('../../models/Folder');
 const File = require('../../models/File');
 const folderController = require('../../controllers/folderController');
+const fs = require('fs');
+const path = require('path');
 
 describe('Folder Controller – UPDATED', () => {
   let req, res;
@@ -65,7 +38,15 @@ describe('Folder Controller – UPDATED', () => {
       json: jest.fn().mockReturnThis()
     };
 
+    // Reset all mocks
     jest.clearAllMocks();
+    
+    // Reset model mocks
+    Folder.create = jest.fn();
+    Folder.find = jest.fn();
+    Folder.findById = jest.fn();
+    Folder.findByIdAndDelete = jest.fn();
+    File.find = jest.fn();
   });
 
   /* --------------------------------------------
@@ -82,7 +63,7 @@ describe('Folder Controller – UPDATED', () => {
         user: 'user123'
       };
 
-      Folder.create.mockResolvedValue(mockFolder);
+      Folder.create = jest.fn().mockResolvedValue(mockFolder);
 
       await folderController.createFolder(req, res);
 
@@ -101,7 +82,7 @@ describe('Folder Controller – UPDATED', () => {
 
     it('should handle server error', async () => {
       req.body = { name: 'Test Folder' };
-      Folder.create.mockRejectedValue(new Error('DB error'));
+      Folder.create = jest.fn().mockRejectedValue(new Error('DB error'));
 
       await folderController.createFolder(req, res);
 
@@ -121,8 +102,8 @@ describe('Folder Controller – UPDATED', () => {
       const mockFolders = [{ _id: 'f1', name: 'Root Folder' }];
       const mockFiles = [{ _id: 'file1', filename: 'doc.pdf' }];
 
-      Folder.find.mockResolvedValue(mockFolders);
-      File.find.mockResolvedValue(mockFiles);
+      Folder.find = jest.fn().mockResolvedValue(mockFolders);
+      File.find = jest.fn().mockResolvedValue(mockFiles);
 
       await folderController.getRootFolders(req, res);
 
@@ -137,7 +118,7 @@ describe('Folder Controller – UPDATED', () => {
     });
 
     it('should handle DB error', async () => {
-      Folder.find.mockRejectedValue(new Error('DB failed'));
+      Folder.find = jest.fn().mockRejectedValue(new Error('DB failed'));
 
       await folderController.getRootFolders(req, res);
 
@@ -156,8 +137,8 @@ describe('Folder Controller – UPDATED', () => {
     it('should return contents of a specific folder', async () => {
       req.params.id = 'folder123';
 
-      Folder.find.mockResolvedValue([{ _id: 'f1' }]);
-      File.find.mockResolvedValue([{ _id: 'file1' }]);
+      Folder.find = jest.fn().mockResolvedValue([{ _id: 'f1' }]);
+      File.find = jest.fn().mockResolvedValue([{ _id: 'file1' }]);
 
       await folderController.getFolderContents(req, res);
 
@@ -258,7 +239,11 @@ describe('Folder Controller – UPDATED', () => {
     it('should delete folder recursively', async () => {
       req.params.id = 'folder123';
 
-      const mockFolder = { _id: 'folder123', user: { toString: () => 'user123' } };
+      const mockFolder = { 
+        _id: 'folder123', 
+        user: { toString: () => 'user123' },
+        toString: () => 'user123'
+      };
 
       const mockSubFolder = { _id: 'sub1' };
 
@@ -268,28 +253,38 @@ describe('Folder Controller – UPDATED', () => {
         deleteOne: jest.fn().mockResolvedValue(true)
       };
 
-      Folder.findById.mockResolvedValue(mockFolder);
+      Folder.findById = jest.fn().mockResolvedValue(mockFolder);
 
-      // subfolders calls
-      Folder.find
-        .mockResolvedValueOnce([mockSubFolder]) // find sub1
-        .mockResolvedValueOnce([]); // no sub-subfolders
+      // Mock recursive folder.find calls:
+      // 1. Find subfolders of folder123 -> returns [sub1]
+      // 2. Find subfolders of sub1 -> returns [] (no sub-subfolders)
+      Folder.find = jest.fn()
+        .mockResolvedValueOnce([mockSubFolder]) // subfolders of folder123
+        .mockResolvedValueOnce([]); // subfolders of sub1 (none)
 
-      // file calls
-      File.find
-        .mockResolvedValueOnce([]) // files in main folder
+      // Mock recursive file.find calls:
+      // 1. Files in folder123 -> returns []
+      // 2. Files in sub1 -> returns [mockFile]
+      File.find = jest.fn()
+        .mockResolvedValueOnce([]) // files in folder123
         .mockResolvedValueOnce([mockFile]); // files in sub1
 
-      path.resolve.mockReturnValue('/absolute/uploads/test.pdf');
-      fs.existsSync.mockReturnValue(true);
-      fs.unlinkSync.mockReturnValue(undefined);
+      path.resolve = jest.fn().mockReturnValue('/absolute/uploads/test.pdf');
+      fs.existsSync = jest.fn().mockReturnValue(true);
+      fs.unlinkSync = jest.fn();
 
-      Folder.findByIdAndDelete.mockResolvedValue(true);
+      // Mock delete calls: sub1 first, then folder123
+      Folder.findByIdAndDelete = jest.fn()
+        .mockResolvedValueOnce(true) // delete sub1
+        .mockResolvedValueOnce(true); // delete folder123
 
       await folderController.deleteFolder(req, res);
 
+      expect(Folder.findById).toHaveBeenCalledWith('folder123');
       expect(mockFile.deleteOne).toHaveBeenCalled();
       expect(Folder.findByIdAndDelete).toHaveBeenCalledTimes(2);
+      expect(Folder.findByIdAndDelete).toHaveBeenCalledWith('sub1');
+      expect(Folder.findByIdAndDelete).toHaveBeenCalledWith('folder123');
 
       expect(res.json).toHaveBeenCalledWith({
         message: 'Folder and contents deleted'
