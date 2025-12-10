@@ -44,13 +44,19 @@ async function api(url, method = "GET", data = null, isFile = false) {
 async function loadFolder(folderId = null) {
   currentFolder = folderId;
 
-  const data = await api(`/api/folders/${folderId || ""}`);
+  const endpoint = folderId === null 
+    ? "/api/folders"        // root folder
+    : `/api/folders/${folderId}`;
+
+  const data = await api(endpoint);
+  
 
   folders = data.folders;
   files = data.files;
 
   updateUI();
 }
+
 
 // ------------------------------
 // RENDER UI
@@ -186,6 +192,8 @@ dropZone.addEventListener("drop", (e) => {
 fileInput.addEventListener("change", (e) => uploadFiles(e.target.files));
 
 async function uploadFiles(selectedFiles) {
+  if (!selectedFiles || selectedFiles.length === 0) return;
+
   for (let file of selectedFiles) {
     if (file.size > 5 * 1024 * 1024) {
       alert(file.name + " exceeds 5MB limit!");
@@ -194,13 +202,27 @@ async function uploadFiles(selectedFiles) {
 
     const form = new FormData();
     form.append("file", file);
-    form.append("folder", currentFolder || "");
 
-    await api("/api/files/upload", "POST", form, true);
+    if (currentFolder) {
+      form.append("folder", currentFolder); // only append if exists
+    }
+
+    try {
+      const response = await api("/api/files/upload", "POST", form, true);
+      console.log("Upload response:", response);
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Upload failed: " + err.message);
+    }
   }
 
+  // allow selecting the same file again without needing a double-click
+  fileInput.value = "";
   loadFolder(currentFolder);
 }
+
+
+
 
 // ------------------------------
 // INIT

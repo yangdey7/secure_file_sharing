@@ -6,11 +6,13 @@ const { protect, adminOnly } = require('../middleware/authMiddleware');
 
 const {
     uploadFile,
+    createTextFile,
     getUserFiles,
     getAllFiles,
     deleteFile,
     downloadFile
 } = require('../controllers/fileController');
+
 
 // USER ROUTES
 router.post(
@@ -21,7 +23,18 @@ router.post(
     uploadFile             // save to DB
 );
 
-router.get('/myfiles', protect, getUserFiles);
+// router.post(
+//     '/upload',
+//     protect,
+//     upload.fields([{ name: 'file' }, { name: 'folder' }]),
+//     scanFile,
+//     uploadFile
+// );
+
+
+router.post('/create', protect, createTextFile);
+
+router.get('/myfiles/:folderId', protect, getUserFiles);
 router.get('/download/:id', protect, downloadFile);
 router.delete('/:id', protect, deleteFile); // owner/admin
 
