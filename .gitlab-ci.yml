@@ -1,9 +1,36 @@
-pages:
-  stage: deploy
+stages:
+  - build
+  - test
+
+default:
+  image: node:18
+  cache:
+    key: ${CI_PROJECT_NAME}
+    paths:
+      - node_modules/
+
+build:
+  stage: build
   script:
-    - echo "Deploying static site to GitLab Pages..."
+    - npm ci
   artifacts:
     paths:
-      - public
+      - node_modules/
+    expire_in: 1h
+
+unit_test:
+  stage: test
+  dependencies:
+    - build
+  script:
+    - npm run test:unit
+
+integration_test:
+  stage: test
+  dependencies:
+    - build
+  script:
+    - npm run test:integration -- --runInBand
   only:
     - main
+    - tests

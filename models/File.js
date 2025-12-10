@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
 
+const mongoose = require('mongoose');
 const fileSchema = new mongoose.Schema({
     filename: { type: String, required: true },
     originalName: { type: String, required: true },
@@ -7,7 +7,6 @@ const fileSchema = new mongoose.Schema({
     size: { type: Number, required: true },
     path: { type: String, required: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    folder: { type: mongoose.Schema.Types.ObjectId, ref: 'Folder', default: null } // null = root
+    folder: { type: mongoose.Schema.Types.ObjectId, ref: 'Folder', default: null },
 }, { timestamps: true });
-
 module.exports = mongoose.model('File', fileSchema);
