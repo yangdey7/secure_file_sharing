@@ -1,4 +1,5 @@
 stages:
+  - install
   - lint
   - security
   - build
@@ -12,7 +13,6 @@ variables:
   DOCKER_DRIVER: overlay2
   DOCKER_TLS_CERTDIR: "/certs"
 
-# Default image and cache configuration
 default:
   image: node:${NODE_VERSION}
   cache:
@@ -22,12 +22,30 @@ default:
       - .npm/
 
 # ============================================
+# INSTALL STAGE - Install Dependencies Once
+# ============================================
+install_dependencies:
+  stage: install
+  script:
+    - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 2 hours
+  only:
+    - merge_requests
+    - main
+    - develop
+    - branches
+
+# ============================================
 # LINT STAGE - Code Quality
 # ============================================
 lint:
   stage: lint
+  dependencies:
+    - install_dependencies
   script:
-    - npm ci
     - npx eslint . --ext .js --format json --output-file eslint-report.json || true
     - npx eslint . --ext .js || echo "Linting completed with issues"
   artifacts:
@@ -40,20 +58,16 @@ lint:
 # ============================================
 # SECURITY STAGE - SAST & Dependency Scanning
 # ============================================
-# Note: SAST is automatically enabled in GitLab if you have Ultimate/Premium
-# This job can be removed if using GitLab's built-in SAST
 sast:
   stage: security
   allow_failure: true
   script:
-    - echo "SAST scanning - Enable GitLab SAST in project settings for automatic scanning"
+    - echo "Enable GitLab SAST in project settings for automated scanning"
 
 dependency_scanning:
   stage: security
-  image: 
-    name: "node:${NODE_VERSION}"
-  before_script:
-    - npm ci
+  dependencies:
+    - install_dependencies
   script:
     - npm audit --audit-level=moderate || true
     - npm audit --json > npm-audit-report.json || true
@@ -69,13 +83,14 @@ dependency_scanning:
 # ============================================
 build:
   stage: build
+  dependencies:
+    - install_dependencies
   script:
-    - npm ci
     - echo "Build completed successfully"
   artifacts:
     paths:
       - node_modules/
-    expire_in: 1h
+    expire_in: 1 hour
   only:
     - merge_requests
     - main
@@ -87,9 +102,8 @@ build:
 unit_test:
   stage: test
   dependencies:
-    - build
+    - install_dependencies
   script:
-    - npm ci
     - npm run test:unit -- --coverage --coverageReporters=text --coverageReporters=lcov
   coverage: '/Lines\s*:\s*(\d+\.\d+)%/'
   artifacts:
@@ -108,9 +122,8 @@ unit_test:
 integration_test:
   stage: test
   dependencies:
-    - build
+    - install_dependencies
   script:
-    - npm ci
     - npm run test:integration -- --runInBand --coverage --coverageReporters=text --coverageReporters=lcov
   artifacts:
     paths:
@@ -123,7 +136,7 @@ integration_test:
   allow_failure: false
 
 # ============================================
-# COVERAGE STAGE - Test Coverage Report
+# COVERAGE STAGE - Combined Coverage Report
 # ============================================
 test_coverage:
   stage: coverage
@@ -131,7 +144,6 @@ test_coverage:
     - unit_test
     - integration_test
   script:
-    - npm ci
     - npm run test:coverage -- --coverageReporters=text --coverageReporters=lcov --coverageReporters=cobertura
     - echo "Coverage report generated"
   coverage: '/Lines\s*:\s*(\d+\.\d+)%/'
@@ -159,11 +171,7 @@ docker_build:
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - |
-      docker build \
-        --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA \
-        --tag $CI_REGISTRY_IMAGE:latest \
-        .
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA -t $CI_REGISTRY_IMAGE:latest .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE:latest
   only:
@@ -172,18 +180,17 @@ docker_build:
     - tags
 
 # ============================================
-# DOCKER STAGE - Container Scanning
+# DOCKER STAGE - Security Scan (Trivy)
 # ============================================
 container_scanning:
   stage: docker
-  image: 
-    name: "aquasec/trivy:latest"
+  image:
+    name: aquasec/trivy:latest
     entrypoint: [""]
   dependencies:
     - docker_build
   script:
-    - |
-      trivy image \
+    - trivy image \
         --exit-code 0 \
         --severity HIGH,CRITICAL \
         --format template \
@@ -201,7 +208,7 @@ container_scanning:
     - tags
 
 # ============================================
-# DEPLOY STAGE - Manual Deployment
+# DEPLOY STAGE
 # ============================================
 deploy_staging:
   stage: deploy
@@ -209,9 +216,7 @@ deploy_staging:
   services:
     - docker:dind
   script:
-    - echo Deploying to staging environment
-    - echo Image tag will be used from CI_REGISTRY_IMAGE
-    - echo Deployment would happen here
+    - echo "Deploying to staging..."
   environment:
     name: staging
     url: https://staging.example.com
@@ -226,9 +231,7 @@ deploy_production:
   services:
     - docker:dind
   script:
-    - echo Deploying to production environment
-    - echo Image tag will be used from CI_REGISTRY_IMAGE
-    - echo Production deployment would happen here
+    - echo "Deploying to production..."
   environment:
     name: production
     url: https://production.example.com
