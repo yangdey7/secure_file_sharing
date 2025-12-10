@@ -30,7 +30,7 @@ body {
 .logo {
   width: 40px;
   height: 40px;
-  background: #000;
+  /* background: #000; */
   border-radius: 8px;
 }
 
@@ -437,3 +437,5 @@ main {
 .context-menu li:hover {
   background-color: #f0f0f0;
 }
+
+

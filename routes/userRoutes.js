@@ -6,7 +6,8 @@ const {
     updateProfile,
     getAllUsers,
     deleteUser,
-    updateUserRole
+    updateUserRole,
+    getUserStorage
 } = require("../controllers/userController");
 
 const { protect, adminOnly } = require("../middleware/authMiddleware");
@@ -19,5 +20,6 @@ router.put("/profile", protect, updateProfile);
 router.get("/", protect, adminOnly, getAllUsers);
 router.delete("/:id", protect, adminOnly, deleteUser);
 router.put("/:id/role", protect, adminOnly, updateUserRole);
+router.get('/storage', protect, getUserStorage);
 
 module.exports = router;
