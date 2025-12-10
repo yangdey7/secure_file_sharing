@@ -44,13 +44,19 @@ async function api(url, method = "GET", data = null, isFile = false) {
 async function loadFolder(folderId = null) {
   currentFolder = folderId;
 
-  const data = await api(`/api/folders/${folderId || ""}`);
+  const endpoint = folderId === null 
+    ? "/api/folders"        // root folder
+    : `/api/folders/${folderId}`;
+
+  const data = await api(endpoint);
+  
 
   folders = data.folders;
   files = data.files;
 
   updateUI();
 }
+
 
 // ------------------------------
 // RENDER UI
@@ -194,13 +200,25 @@ async function uploadFiles(selectedFiles) {
 
     const form = new FormData();
     form.append("file", file);
-    form.append("folder", currentFolder || "");
 
-    await api("/api/files/upload", "POST", form, true);
+    if (currentFolder) {
+      form.append("folder", currentFolder); // only append if exists
+    }
+
+    try {
+      const response = await api("/api/files/upload", "POST", form, true);
+      console.log("Upload response:", response);
+    } catch (err) {
+      console.error("Upload error:", err);
+      alert("Upload failed: " + err.message);
+    }
   }
 
   loadFolder(currentFolder);
 }
+
+
+
 
 // ------------------------------
 // INIT

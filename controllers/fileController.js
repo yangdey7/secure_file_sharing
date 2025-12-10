@@ -62,6 +62,53 @@ exports.getAllFiles = async (req, res) => {
     }
 };
 
+// -------------------- CREATE TEXT FILE --------------------
+exports.createTextFile = async (req, res) => {
+    try {
+        const { filename, content, folder } = req.body;
+
+        if (!filename) {
+            return res.status(400).json({ message: "Filename is required" });
+        }
+
+        const userFolderPath = path.join(__dirname, "../uploads", req.user._id.toString());
+        const folderPath = folder
+            ? path.join(userFolderPath, folder.toString())
+            : userFolderPath;
+
+        // Ensure folder exists
+        if (!fs.existsSync(folderPath)) {
+            fs.mkdirSync(folderPath, { recursive: true });
+        }
+
+        const safeName = filename.replace(/\s+/g, "_");
+        const filePath = path.join(folderPath, safeName);
+
+        // Write content into the file
+        fs.writeFileSync(filePath, content || "");
+
+        // Save to DB
+        const newFile = await File.create({
+            filename: safeName,
+            originalName: filename,
+            mimeType: "text/plain",
+            size: Buffer.byteLength(content || "", "utf8"),
+            path: filePath,
+            user: req.user._id,
+            folder: folder || null
+        });
+
+        res.status(201).json({
+            message: "File created successfully",
+            file: newFile
+        });
+
+    } catch (error) {
+        console.error("Create file error:", error);
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
 // -------------------- DELETE FILE --------------------
 exports.deleteFile = async (req, res) => {
     try {

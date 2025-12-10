@@ -25,13 +25,19 @@ try {
 // =======================================
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        const userFolder = path.join(__dirname, '../uploads', req.user._id.toString());
+        let targetFolder = req.user._id.toString(); // default user folder
 
-        if (!fs.existsSync(userFolder)) {
-            fs.mkdirSync(userFolder, { recursive: true });
+        if (req.body.folder) {
+            targetFolder = path.join(req.user._id.toString(), req.body.folder);
         }
 
-        cb(null, userFolder);
+        const finalPath = path.join(__dirname, '../uploads', targetFolder);
+
+        if (!fs.existsSync(finalPath)) {
+            fs.mkdirSync(finalPath, { recursive: true });
+        }
+
+        cb(null, finalPath);
     },
     filename: function (req, file, cb) {
         const safeName = file.originalname
