@@ -79,6 +79,45 @@ function renderFolderPath() {
 // ------------------------------
 // FILE MANAGER WITH CONTEXT MENU
 // ------------------------------
+// function renderFileManager() {
+//   fileManagerDiv.innerHTML = "";
+
+//   if (folders.length === 0 && files.length === 0) {
+//     fileManagerDiv.innerHTML = "<p>No files uploaded yet.</p>";
+//     return;
+//   }
+
+//   folders.forEach((f) => {
+//     const div = document.createElement("div");
+//     div.classList.add("file-item");
+//     div.innerHTML = `<div class="file-icon">📁</div><p>${f.name}</p>`;
+
+//     div.addEventListener("dblclick", () => loadFolder(f._id));
+
+//     div.addEventListener("contextmenu", (e) => {
+//       e.preventDefault();
+//       contextTarget = { type: "folder", data: f };
+//       showContextMenu(e.pageX, e.pageY, true); // folders: hide download
+//     });
+
+//     fileManagerDiv.appendChild(div);
+//   });
+
+//   files.forEach((f) => {
+//     const div = document.createElement("div");
+//     div.classList.add("file-item");
+//     div.innerHTML = `<div class="file-icon">📄</div><p>${f.originalName}</p>`;
+
+//     div.addEventListener("contextmenu", (e) => {
+//       e.preventDefault();
+//       contextTarget = { type: "file", data: f };
+//       showContextMenu(e.pageX, e.pageY, false); // files: allow download
+//     });
+
+//     fileManagerDiv.appendChild(div);
+//   });
+// }
+
 function renderFileManager() {
   fileManagerDiv.innerHTML = "";
 
@@ -87,13 +126,16 @@ function renderFileManager() {
     return;
   }
 
+  // Render folders
   folders.forEach((f) => {
     const div = document.createElement("div");
     div.classList.add("file-item");
     div.innerHTML = `<div class="file-icon">📁</div><p>${f.name}</p>`;
 
+    // Open folder on double-click
     div.addEventListener("dblclick", () => loadFolder(f._id));
 
+    // Context menu for folder
     div.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       contextTarget = { type: "folder", data: f };
@@ -103,20 +145,29 @@ function renderFileManager() {
     fileManagerDiv.appendChild(div);
   });
 
+  // Render files
   files.forEach((f) => {
     const div = document.createElement("div");
     div.classList.add("file-item");
     div.innerHTML = `<div class="file-icon">📄</div><p>${f.originalName}</p>`;
 
+    // Single-click to view (like context menu's view)
+    div.addEventListener("click", () => {
+      window.open(`/api/files/download/${f._id}?inline=true`, "_blank");
+    });
+
+    // Context menu for file
     div.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       contextTarget = { type: "file", data: f };
-      showContextMenu(e.pageX, e.pageY, false); // files: allow download
+      showContextMenu(e.pageX, e.pageY, false);
     });
 
     fileManagerDiv.appendChild(div);
   });
+
 }
+
 
 // ------------------------------
 // STATS
@@ -196,43 +247,107 @@ async function uploadFiles(selectedFiles) {
 // ------------------------------
 // CONTEXT MENU FUNCTIONS
 // ------------------------------
+// function showContextMenu(x, y, isFolder) {
+//   contextMenu.style.left = x + "px";
+//   contextMenu.style.top = y + "px";
+//   contextMenu.style.display = "block";
+
+//   document.getElementById("downloadItem").style.display = isFolder ? "none" : "block";
+// }
+
+// window.addEventListener("click", () => contextMenu.style.display = "none");
+
+// // View
+// document.getElementById("viewItem").addEventListener("click", () => {
+//   if (!contextTarget) return;
+
+//   if (contextTarget.type === "file") {
+//     // Open file in a new tab for viewing
+//     window.open(`/api/files/download/${contextTarget.data._id}?inline=true`, "_blank");
+//   } else if (contextTarget.type === "folder") {
+//     loadFolder(contextTarget.data._id);
+//   }
+
+//   contextMenu.style.display = "none";
+// });
+
+// // Recursive update function
+// function updateFolderNameRecursively(folderId, newName) {
+//   // Update the folder itself
+//   const folder = folders.find(f => f._id === folderId);
+//   if (folder) folder.name = newName;
+
+//   // Update immediate subfolders in the current view
+//   folders
+//     .filter(f => f.parent === folderId)
+//     .forEach(sub => updateFolderNameRecursively(sub._id, sub.name));
+// }
+
+// // Rename
+// document.getElementById("renameItem").addEventListener("click", async () => {
+//   if (!contextTarget) return;
+
+//   const newName = prompt(
+//     "Enter new name:",
+//     contextTarget.data.name || contextTarget.data.originalName
+//   );
+//   if (!newName) return;
+
+//   try {
+//     if (contextTarget.type === "file") {
+//       // Update file on server
+//       await api(`/api/files/${contextTarget.data._id}`, "PUT", { name: newName });
+//       const file = files.find(f => f._id === contextTarget.data._id);
+//       if (file) file.originalName = newName;
+//     } else {
+//       // Update folder on server
+//       await api(`/api/folders/rename/${contextTarget.data._id}`, "PUT", { name: newName });
+//       // Update folder in local array recursively
+//       updateFolderNameRecursively(contextTarget.data._id, newName);
+//     }
+//     updateUI();
+//   } catch (err) {
+//     alert("Rename failed: " + err.message);
+//   }
+
+//   contextMenu.style.display = "none";
+// });
+
+// // Delete
+// document.getElementById("deleteItem").addEventListener("click", async () => {
+//   if (!contextTarget) return;
+//   if (contextTarget.type === "file") await deleteFile(contextTarget.data._id);
+//   else await deleteFolder(contextTarget.data._id);
+//   contextMenu.style.display = "none";
+// });
+
+// // Download
+// document.getElementById("downloadItem").addEventListener("click", () => {
+//   if (!contextTarget || contextTarget.type !== "file") return;
+//   window.location.href = `/api/files/download/${contextTarget.data._id}`;
+//   contextMenu.style.display = "none";
+// });
+
+
+// 
+// ------------------------------
+// CONTEXT MENU FUNCTIONS
+// ------------------------------
 function showContextMenu(x, y, isFolder) {
   contextMenu.style.left = x + "px";
   contextMenu.style.top = y + "px";
   contextMenu.style.display = "block";
 
+  // Hide download for folders
   document.getElementById("downloadItem").style.display = isFolder ? "none" : "block";
 }
 
-window.addEventListener("click", () => contextMenu.style.display = "none");
-
-// View
-document.getElementById("viewItem").addEventListener("click", () => {
-  if (!contextTarget) return;
-
-  if (contextTarget.type === "file") {
-    // Open file in a new tab for viewing
-    window.open(`/api/files/download/${contextTarget.data._id}?inline=true`, "_blank");
-  } else if (contextTarget.type === "folder") {
-    loadFolder(contextTarget.data._id);
-  }
-
+// Hide context menu when clicking anywhere else
+window.addEventListener("click", () => {
   contextMenu.style.display = "none";
 });
 
-// Recursive update function
-function updateFolderNameRecursively(folderId, newName) {
-  // Update the folder itself
-  const folder = folders.find(f => f._id === folderId);
-  if (folder) folder.name = newName;
-
-  // Update immediate subfolders in the current view
-  folders
-    .filter(f => f.parent === folderId)
-    .forEach(sub => updateFolderNameRecursively(sub._id, sub.name));
-}
-
-// Rename
+// RENAME
 document.getElementById("renameItem").addEventListener("click", async () => {
   if (!contextTarget) return;
 
@@ -244,14 +359,13 @@ document.getElementById("renameItem").addEventListener("click", async () => {
 
   try {
     if (contextTarget.type === "file") {
-      // Update file on server
+      // Update file name on server
       await api(`/api/files/${contextTarget.data._id}`, "PUT", { name: newName });
       const file = files.find(f => f._id === contextTarget.data._id);
       if (file) file.originalName = newName;
     } else {
-      // Update folder on server
+      // Update folder name on server
       await api(`/api/folders/rename/${contextTarget.data._id}`, "PUT", { name: newName });
-      // Update folder in local array recursively
       updateFolderNameRecursively(contextTarget.data._id, newName);
     }
     updateUI();
@@ -262,20 +376,27 @@ document.getElementById("renameItem").addEventListener("click", async () => {
   contextMenu.style.display = "none";
 });
 
-// Delete
+// DELETE
 document.getElementById("deleteItem").addEventListener("click", async () => {
   if (!contextTarget) return;
+
   if (contextTarget.type === "file") await deleteFile(contextTarget.data._id);
   else await deleteFolder(contextTarget.data._id);
+
   contextMenu.style.display = "none";
 });
 
-// Download
+// DOWNLOAD
 document.getElementById("downloadItem").addEventListener("click", () => {
   if (!contextTarget || contextTarget.type !== "file") return;
+
   window.location.href = `/api/files/download/${contextTarget.data._id}`;
   contextMenu.style.display = "none";
 });
+
+
+
+
 
 // INIT
 loadFolder();
