@@ -209,9 +209,9 @@ deploy_staging:
   services:
     - docker:dind
   script:
-    - echo "Deploying to staging environment..."
-    - echo "Image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-    - echo "Deployment would happen here"
+    - echo Deploying to staging environment
+    - echo Image tag will be used from CI_REGISTRY_IMAGE
+    - echo Deployment would happen here
   environment:
     name: staging
     url: https://staging.example.com
@@ -226,9 +226,9 @@ deploy_production:
   services:
     - docker:dind
   script:
-    - echo "Deploying to production environment..."
-    - echo "Image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
-    - echo "Production deployment would happen here"
+    - echo Deploying to production environment
+    - echo Image tag will be used from CI_REGISTRY_IMAGE
+    - echo Production deployment would happen here
   environment:
     name: production
     url: https://production.example.com
