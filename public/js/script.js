@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
       try {
-        await fetch("http://localhost:3000/api/auth/logout", {
+        await fetch("/api/auth/logout", {
           method: "POST",
           credentials: "include"
         });
