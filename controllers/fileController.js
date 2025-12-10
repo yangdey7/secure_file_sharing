@@ -25,7 +25,7 @@ exports.uploadFile = async (req, res) => {
     }
 };
 
-// -------------------- DOWNLOAD FILE --------------------
+// -------------------- DOWNLOAD / VIEW FILE --------------------
 exports.downloadFile = async (req, res) => {
     try {
         const file = await File.findById(req.params.id);
@@ -33,12 +33,24 @@ exports.downloadFile = async (req, res) => {
         if (req.user.role !== 'admin' && file.user.toString() !== req.user._id.toString())
             return res.status(403).json({ message: 'Access denied' });
 
-        res.download(path.resolve(file.path), file.originalName);
+        const filePath = path.resolve(file.path);
+
+        // Check if user wants to view inline
+        const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
+        res.setHeader('Content-Disposition', `${disposition}; filename="${file.originalName}"`);
+
+        res.sendFile(filePath, (err) => {
+            if (err) {
+                console.error("File send error:", err);
+                res.status(500).json({ message: 'Server error', error: err.message });
+            }
+        });
     } catch (error) {
         console.error("Download error:", error);
         res.status(500).json({ message: 'Server error', error: error.message });
     }
 };
+
 
 // -------------------- GET USER FILES --------------------
 exports.getUserFiles = async (req, res) => {
@@ -108,6 +120,45 @@ exports.createTextFile = async (req, res) => {
         res.status(500).json({ message: "Server error", error: error.message });
     }
 };
+
+// -------------------- RENAME FILE --------------------
+exports.renameFile = async (req, res) => {
+    try {
+        const file = await File.findById(req.params.id);
+        if (!file) return res.status(404).json({ message: 'File not found' });
+
+        if (req.user.role !== 'admin' && file.user.toString() !== req.user._id.toString())
+            return res.status(403).json({ message: 'Access denied' });
+
+        const { name } = req.body;
+        if (!name) return res.status(400).json({ message: "New name is required" });
+
+        // Generate new safe filename (preserve extension)
+        const ext = path.extname(file.filename); 
+        const safeName = name.replace(/\s+/g, "_") + ext;
+
+        const oldPath = file.path;
+        const newPath = path.join(path.dirname(oldPath), safeName);
+
+        // Rename file on disk
+        if (fs.existsSync(oldPath)) {
+            fs.renameSync(oldPath, newPath);
+        }
+
+        // Update DB
+        file.originalName = name;
+        file.filename = safeName;
+        file.path = newPath;
+        await file.save();
+
+        res.json({ message: "File renamed successfully", file });
+
+    } catch (error) {
+        console.error("Rename file error:", error);
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
+};
+
 
 // -------------------- DELETE FILE --------------------
 exports.deleteFile = async (req, res) => {

@@ -1,5 +1,7 @@
 const Folder = require("../models/Folder");
 const File = require("../models/File");
+const fs = require("fs");        // ← add this
+const path = require("path");    
 
 // -------------------- CREATE FOLDER --------------------
 exports.createFolder = async (req, res) => {
@@ -75,22 +77,113 @@ exports.getFolderContents = async (req, res) => {
 };
 
 // -------------------- RENAME FOLDER --------------------
+// exports.renameFolder = async (req, res) => {
+//     try {
+//         const folder = await Folder.findById(req.params.id);
+//         if (!folder) return res.status(404).json({ message: "Folder not found" });
+
+//         // Optional: restrict access to owner/admin
+//         if (req.user.role !== 'admin' && folder.user.toString() !== req.user._id.toString())
+//             return res.status(403).json({ message: 'Access denied' });
+
+//         const { name } = req.body;
+//         if (!name) return res.status(400).json({ message: "New folder name is required" });
+
+//         // Current folder path on disk
+//         const oldPath = folder.path; 
+//         const newFolderName = name.replace(/\s+/g, "_");
+//         const newPath = path.join(path.dirname(oldPath), newFolderName);
+
+//         // Rename folder on disk
+//         if (fs.existsSync(oldPath)) {
+//             fs.renameSync(oldPath, newPath);
+//         }
+
+//         // Update folder DB
+//         folder.name = name;
+//         folder.path = newPath;
+//         await folder.save();
+
+//         // Update all files inside this folder with new paths
+//         const filesInFolder = await File.find({ folder: folder._id });
+//         for (const file of filesInFolder) {
+//             const fileOldPath = file.path;
+//             const fileNewPath = path.join(newPath, path.basename(fileOldPath));
+//             if (fs.existsSync(fileOldPath)) {
+//                 fs.renameSync(fileOldPath, fileNewPath);
+//             }
+//             file.path = fileNewPath;
+//             await file.save();
+//         }
+
+//         res.json({ message: "Folder renamed successfully", folder });
+
+//     } catch (error) {
+//         console.error("Rename folder error:", error);
+//         res.status(500).json({ message: "Server error", error: error.message });
+//     }
+// };
+
+
+// -------------------- RENAME FOLDER --------------------
 exports.renameFolder = async (req, res) => {
     try {
-        const folder = await Folder.findById(req.params.id);
+        const folderId = req.params.id;
+        const { name: newName } = req.body;
 
+        if (!newName) {
+            return res.status(400).json({ message: "New folder name is required" });
+        }
+
+        // Find folder
+        const folder = await Folder.findById(folderId);
         if (!folder) return res.status(404).json({ message: "Folder not found" });
-        if (folder.user.toString() !== req.user._id.toString())
-            return res.status(403).json({ message: "Access denied" });
 
-        folder.name = req.body.newName;
+        // Ensure the folder belongs to the user (unless admin)
+        if (req.user.role !== "admin" && folder.user.toString() !== req.user._id.toString()) {
+            return res.status(403).json({ message: "Access denied" });
+        }
+
+        // Build old and new paths
+        const userBasePath = path.join(__dirname, "../uploads", folder.user.toString());
+        const oldFolderPath = path.join(userBasePath, folder.name);
+        const newFolderPath = path.join(userBasePath, newName);
+
+        // Rename folder on disk
+        if (fs.existsSync(oldFolderPath)) {
+            fs.renameSync(oldFolderPath, newFolderPath);
+        }
+
+        // Update folder name in DB
+        folder.name = newName;
         await folder.save();
 
-        res.json({ message: "Folder renamed", folder });
+        // Update all files inside the folder recursively
+        const updateFilePaths = async (folderId, oldPathPrefix, newPathPrefix) => {
+            // Update files directly in this folder
+            const files = await File.find({ folder: folderId });
+            for (let file of files) {
+                const relativeFilePath = path.relative(oldPathPrefix, file.path); // get relative path
+                const updatedPath = path.join(newPathPrefix, relativeFilePath);
+                file.path = updatedPath;
+                await file.save();
+            }
 
-    } catch (error) {
-        console.error("Rename folder error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+            // Update subfolders recursively
+            const subfolders = await Folder.find({ parent: folderId });
+            for (let sub of subfolders) {
+                const oldSubPath = path.join(oldPathPrefix, sub.name);
+                const newSubPath = path.join(newPathPrefix, sub.name);
+                await updateFilePaths(sub._id, oldSubPath, newSubPath);
+            }
+        };
+
+        await updateFilePaths(folder._id, oldFolderPath, newFolderPath);
+
+        res.json({ message: "Folder renamed successfully", folder });
+    } catch (err) {
+        console.error("Rename folder error:", err);
+        res.status(500).json({ message: "Server error", error: err.message });
     }
 };
 

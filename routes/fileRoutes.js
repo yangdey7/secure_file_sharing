@@ -9,6 +9,7 @@ const {
     createTextFile,
     getUserFiles,
     getAllFiles,
+    renameFile,
     deleteFile,
     downloadFile
 } = require('../controllers/fileController');
@@ -23,17 +24,9 @@ router.post(
     uploadFile             // save to DB
 );
 
-// router.post(
-//     '/upload',
-//     protect,
-//     upload.fields([{ name: 'file' }, { name: 'folder' }]),
-//     scanFile,
-//     uploadFile
-// );
-
 
 router.post('/create', protect, createTextFile);
-
+router.put('/:id', protect, renameFile);
 router.get('/myfiles/:folderId', protect, getUserFiles);
 router.get('/download/:id', protect, downloadFile);
 router.delete('/:id', protect, deleteFile); // owner/admin
