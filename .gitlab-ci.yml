@@ -55,15 +55,16 @@ lint:
     expire_in: 1 week
   allow_failure: true
 
+
 # ============================================
 # SECURITY STAGE - SAST & Dependency Scanning
 # ============================================
-sast:
-  stage: security
-  allow_failure: true
-  script:
-    - echo "Enable GitLab SAST in project settings for automated scanning"
 
+# Include GitLab's built-in SAST template
+include:
+  - template: Security/SAST.gitlab-ci.yml
+
+# Dependency scanning using npm audit
 dependency_scanning:
   stage: security
   dependencies:
@@ -77,6 +78,30 @@ dependency_scanning:
     when: always
     expire_in: 1 week
   allow_failure: true
+
+
+# ============================================
+# SECURITY STAGE - SAST & Dependency Scanning
+# ============================================
+# sast:
+#   stage: security
+#   allow_failure: true
+#   script:
+#     - echo "Enable GitLab SAST in project settings for automated scanning"
+
+# dependency_scanning:
+#   stage: security
+#   dependencies:
+#     - install_dependencies
+#   script:
+#     - npm audit --audit-level=moderate || true
+#     - npm audit --json > npm-audit-report.json || true
+#   artifacts:
+#     reports:
+#       dependency_scanning: npm-audit-report.json
+#     when: always
+#     expire_in: 1 week
+#   allow_failure: true
 
 # ============================================
 # BUILD STAGE

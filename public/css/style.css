@@ -254,7 +254,6 @@ main {
   font-size: 0.9rem;
 }
 
-
 .user-menu {
   position: relative;
   display: inline-block;
@@ -300,7 +299,6 @@ main {
 .logout-dropdown button:hover {
   background-color: #f3f4f6;
 }
-
 
 .manage-header {
   display: flex;

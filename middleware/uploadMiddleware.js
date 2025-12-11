@@ -93,7 +93,7 @@ const scanFile = async (req, res, next) => {
 
     // Skip if ClamAV is not running
     if (!clam) {
-        console.log("⚠️ ClamAV offline → Skipping virus scan.");
+        // console.log("⚠️ ClamAV offline → Skipping virus scan.");
         return next();
     }
 
